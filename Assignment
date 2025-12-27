@@ -1,0 +1,51 @@
+import cv2
+import pytesseract
+import speech_recognition as sr
+from openai import OpenAI # Or Google-GenerativeAI
+
+class AIInterviewer:
+    def __init__(self):
+        self.client = OpenAI(api_key="YOUR_API_KEY")
+        self.recognizer = sr.Recognizer()
+        self.conversation_history = []
+
+    def capture_screen_context(self):
+        # Capture a frame from the primary display
+        cap = cv2.VideoCapture(0) # Simplified: Using webcam as placeholder for screen capture
+        ret, frame = cap.read()
+        
+        # Extract text via OCR
+        screen_text = pytesseract.image_to_string(frame)
+        return screen_text, frame
+
+    def get_student_speech(self):
+        with sr.Microphone() as source:
+            print("Listening...")
+            audio = self.recognizer.listen(source)
+            return self.recognizer.recognize_google(audio)
+
+    def generate_question(self, screen_text, speech_text):
+        prompt = f"""
+        Student is presenting. 
+        Screen Content: {screen_text}
+        What student said: {speech_text}
+        
+        Task: Act as a technical interviewer. Ask a deep follow-up question 
+        about their implementation or a specific UI element shown.
+        """
+        response = self.client.chat.completions.create(
+            model="gpt-4o",
+            messages=[{"role": "user", "content": prompt}]
+        )
+        return response.choices[0].message.content
+
+    def evaluate_performance(self):
+        # Final scoring logic based on conversation_history
+        pass
+
+# Main Loop Execution
+# interviewer = AIInterviewer()
+# context, frame = interviewer.capture_screen_context()
+# speech = interviewer.get_student_speech()
+# question = interviewer.generate_question(context, speech)
+# print(f"AI Interviewer: {question}")
