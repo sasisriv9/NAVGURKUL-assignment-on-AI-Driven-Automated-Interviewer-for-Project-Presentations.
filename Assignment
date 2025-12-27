@@ -1,7 +1,7 @@
 import cv2
 import pytesseract
 import speech_recognition as sr
-from openai import OpenAI # Or Google-GenerativeAI
+from openai import OpenAI
 
 class AIInterviewer:
     def __init__(self):
